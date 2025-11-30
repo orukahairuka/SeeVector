@@ -10,10 +10,20 @@ import RealityKit
 import simd
 
 // ===============================================================
+// MARK: - Camera Preset
+// ===============================================================
+enum CameraPreset {
+    case xy  // XY平面（正面から）
+    case xz  // XZ平面（上から）
+    case yz  // YZ平面（横から）
+}
+
+// ===============================================================
 // MARK: - Main View (Vector Input + 3D View)
 // ===============================================================
 struct ContentView: View {
     @State private var vector = SIMD3<Float>(1, 2, 3)
+    @State private var cameraPreset: CameraPreset? = nil
 
     var body: some View {
         VStack(spacing: 4) {
@@ -21,7 +31,7 @@ struct ContentView: View {
                 .font(.title3)
                 .padding(.top, 8)
 
-            // 軸の説明
+            // 軸の説明と視点切り替え
             HStack(spacing: 12) {
                 HStack(spacing: 4) {
                     Circle().fill(.red).frame(width: 12, height: 12)
@@ -35,11 +45,24 @@ struct ContentView: View {
                     Circle().fill(.blue).frame(width: 12, height: 12)
                     Text("Z軸")
                 }
+
+                Divider().frame(height: 12)
+
+                // 視点切り替えボタン
+                Button("XY") { cameraPreset = .xy }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                Button("XZ") { cameraPreset = .xz }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                Button("YZ") { cameraPreset = .yz }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
             }
             .font(.caption)
             .foregroundColor(.secondary)
 
-            Vector3DView(vector: vector)
+            Vector3DView(vector: vector, cameraPreset: $cameraPreset)
                 .frame(height: 500)
 
             VStack(spacing: 8) {
@@ -69,6 +92,7 @@ struct ContentView: View {
 // ===============================================================
 struct Vector3DView: UIViewRepresentable {
     let vector: SIMD3<Float>
+    @Binding var cameraPreset: CameraPreset?
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -135,6 +159,14 @@ struct Vector3DView: UIViewRepresentable {
 
         arrow.orientation = simd_quatf(from: [0,1,0], to: dir)
         arrow.scale = [length, length, length]
+
+        // カメラプリセットが設定されている場合、カメラ位置を変更
+        if let preset = cameraPreset {
+            context.coordinator.applyCameraPreset(preset)
+            DispatchQueue.main.async {
+                self.cameraPreset = nil  // リセット
+            }
+        }
     }
 }
 
@@ -177,6 +209,31 @@ class Coordinator: NSObject {
         let newPosition: SIMD3<Float> = [x, y, z]
         camera.position = newPosition
         camera.look(at: [0,0,0], from: newPosition, relativeTo: nil)
+    }
+
+    func applyCameraPreset(_ preset: CameraPreset) {
+        guard let anchor else { return }
+        guard let camera = anchor.findEntity(named: "camera") else { return }
+
+        let distance: Float = 8
+
+        switch preset {
+        case .xy:  // XY平面（Z軸から見る）
+            camera.position = [0, 0, distance]
+            rotX = 0
+            rotY = 0
+        case .xz:  // XZ平面（Y軸から見る、上から）
+            camera.position = [0, distance, 0]
+            rotX = .pi / 2
+            rotY = 0
+        case .yz:  // YZ平面（X軸から見る、横から）
+            camera.position = [distance, 0, 0]
+            rotX = 0
+            rotY = .pi / 2
+        }
+
+        camera.look(at: [0, 0, 0], from: camera.position, relativeTo: nil)
+        cameraDistance = distance
     }
 }
 
