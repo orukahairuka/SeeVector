@@ -309,7 +309,7 @@ func makeAxes() -> Entity {
         materials: [SimpleMaterial(color: .blue, isMetallic: false)]
     )
     zArrow.position = [0, 0, len + arrowHeight/2]
-    zArrow.orientation = simd_quatf(angle: -.pi/2, axis: [1, 0, 0])
+    zArrow.orientation = simd_quatf(angle: .pi/2, axis: [1, 0, 0])
     root.addChild(zArrow)
 
     return root
