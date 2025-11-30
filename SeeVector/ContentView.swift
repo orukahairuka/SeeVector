@@ -66,6 +66,19 @@ struct ContentView: View {
                 .frame(height: 500)
 
             VStack(spacing: 8) {
+                // テスト用：単位ベクトル
+                HStack {
+                    Button("X = (1,0,0)") { vector = [1,0,0] }
+                        .buttonStyle(.bordered)
+                        .tint(.red)
+                    Button("Y = (0,1,0)") { vector = [0,1,0] }
+                        .buttonStyle(.bordered)
+                        .tint(.green)
+                    Button("Z = (0,0,1)") { vector = [0,0,1] }
+                        .buttonStyle(.bordered)
+                        .tint(.blue)
+                }
+
                 HStack {
                     Button("A = (1,2,1)") { vector = [1,2,1] }
                         .buttonStyle(.bordered)
@@ -79,7 +92,7 @@ struct ContentView: View {
 
                 Button("Zero = (0,0,0)") { vector = [0,0,0] }
                     .buttonStyle(.bordered)
-                    .tint(.red)
+                    .tint(.gray)
             }
             .padding()
         }
