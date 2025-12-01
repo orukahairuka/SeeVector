@@ -144,14 +144,6 @@ class SceneRenderer {
         // y 方向のみスケール - shaft の下端（tail）が原点に固定される
         arrow.scale = [1, length, 1]
 
-        // tip を球形に保つため、逆スケールを適用
-        if let tip = arrow.findEntity(named: "tip") as? ModelEntity {
-            tip.scale = SIMD3<Float>(1, 1/length, 1)
-            let worldTransform = tip.transform(relativeTo: nil)
-            print("🔴 Tip local scale: \(tip.scale)")
-            print("🔴 Tip world scale: \(worldTransform.scale)")
-        }
-
         // ========== デバッグ情報の収集 ==========
         // shaft と tip を名前で検索
         guard let shaft = arrow.findEntity(named: "shaft") as? ModelEntity,
@@ -159,6 +151,11 @@ class SceneRenderer {
             print("⚠️ shaft または tip が見つかりません")
             return
         }
+
+        // tip を球形に保つため、逆スケールを適用
+        tip.scale = SIMD3<Float>(1, 1/length, 1)
+        print("🔴 Tip local scale: \(tip.scale)")
+        print("🔴 Arrow scale: \(arrow.scale)")
 
         // Arrow (root) の情報
         let arrowPosition = arrow.position(relativeTo: nil)  // ワールド座標
