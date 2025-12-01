@@ -146,7 +146,7 @@ class SceneRenderer {
 
         // tip を球形に保つため、逆スケールを適用
         if let tip = arrow.findEntity(named: "tip") as? ModelEntity {
-            tip.scale = [1, 1/length, 1]
+            tip.scale = SIMD3<Float>(1, 1/length, 1)
             let worldTransform = tip.transform(relativeTo: nil)
             print("🔴 Tip local scale: \(tip.scale)")
             print("🔴 Tip world scale: \(worldTransform.scale)")
