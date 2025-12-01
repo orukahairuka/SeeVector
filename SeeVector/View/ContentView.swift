@@ -90,6 +90,11 @@ struct ContentView: View {
                         .buttonStyle(.bordered)
                 }
 
+                HStack {
+                    Button("D = (1,1,1)") { vector = [1,1,1] }
+                        .buttonStyle(.bordered)
+                }
+
                 Button("Zero = (0,0,0)") { vector = [0,0,0] }
                     .buttonStyle(.bordered)
                     .tint(.gray)
