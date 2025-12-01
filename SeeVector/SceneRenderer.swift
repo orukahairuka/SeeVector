@@ -9,9 +9,6 @@ import RealityKit
 import simd
 import UIKit
 
-// ===============================================================
-// MARK: - Scene Renderer
-// ===============================================================
 class SceneRenderer {
     private weak var arView: ARView?
     private var anchor: AnchorEntity?
@@ -26,10 +23,7 @@ class SceneRenderer {
         self.cameraController = CameraController()
         setupScene()
     }
-
-    // ===============================================================
-    // MARK: - Scene Setup
-    // ===============================================================
+    
     private func setupScene() {
         guard let arView = arView else { return }
 
@@ -62,9 +56,6 @@ class SceneRenderer {
         self.arrow = arrow
     }
 
-    // ===============================================================
-    // MARK: - Public API
-    // ===============================================================
     func updateVector(_ vector: SIMD3<Float>) {
         guard let arrow = arrow else { return }
 
@@ -107,9 +98,6 @@ class SceneRenderer {
     }
 }
 
-// ===============================================================
-// MARK: - Camera Controller
-// ===============================================================
 class CameraController {
     weak var camera: PerspectiveCamera?
     weak var anchor: AnchorEntity?
@@ -157,9 +145,6 @@ class CameraController {
     }
 }
 
-// ===============================================================
-// MARK: - Gesture Handler
-// ===============================================================
 class GestureHandler: NSObject {
     weak var cameraController: CameraController?
 
@@ -184,28 +169,17 @@ class GestureHandler: NSObject {
     }
 }
 
-// ===============================================================
-// MARK: - Entity Factory
-// ===============================================================
 enum EntityFactory {
 
-    // ===============================================================
-    // MARK: - Grid (3 Planes: XY, YZ, XZ)
-    // ===============================================================
     static func makeGrid() -> Entity {
         let root = Entity()
         let gridSize: Float = 5
         let step: Float = 1
         let thin: Float = 0.01
-
-        // 視認性の高い色設定
         let gridColor = UIColor.black.withAlphaComponent(0.15)
 
         for i in -Int(gridSize)...Int(gridSize) {
             let offset = Float(i) * step
-
-            // === XZ平面（地面）===
-            // X方向の線
             let xzLineX = ModelEntity(
                 mesh: .generateBox(size: [gridSize * 2, thin, thin]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -213,7 +187,6 @@ enum EntityFactory {
             xzLineX.position = [0, 0, offset]
             root.addChild(xzLineX)
 
-            // Z方向の線
             let xzLineZ = ModelEntity(
                 mesh: .generateBox(size: [thin, thin, gridSize * 2]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -221,8 +194,6 @@ enum EntityFactory {
             xzLineZ.position = [offset, 0, 0]
             root.addChild(xzLineZ)
 
-            // === XY平面（正面）===
-            // X方向の線
             let xyLineX = ModelEntity(
                 mesh: .generateBox(size: [gridSize * 2, thin, thin]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -230,7 +201,6 @@ enum EntityFactory {
             xyLineX.position = [0, offset, 0]
             root.addChild(xyLineX)
 
-            // Y方向の線
             let xyLineY = ModelEntity(
                 mesh: .generateBox(size: [thin, gridSize * 2, thin]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -238,8 +208,6 @@ enum EntityFactory {
             xyLineY.position = [offset, 0, 0]
             root.addChild(xyLineY)
 
-            // === YZ平面（側面）===
-            // Y方向の線
             let yzLineY = ModelEntity(
                 mesh: .generateBox(size: [thin, gridSize * 2, thin]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -247,7 +215,6 @@ enum EntityFactory {
             yzLineY.position = [0, 0, offset]
             root.addChild(yzLineY)
 
-            // Z方向の線
             let yzLineZ = ModelEntity(
                 mesh: .generateBox(size: [thin, thin, gridSize * 2]),
                 materials: [SimpleMaterial(color: gridColor, isMetallic: false)]
@@ -259,9 +226,6 @@ enum EntityFactory {
         return root
     }
 
-    // ===============================================================
-    // MARK: - XYZ Axes (with arrows and labels)
-    // ===============================================================
     static func makeAxes() -> Entity {
         let root = Entity()
         let len: Float = 5
@@ -269,7 +233,6 @@ enum EntityFactory {
         let arrowHeight: Float = 0.3
         let arrowRadius: Float = 0.08
 
-        // === X axis (Red) ===
         let xAxis = ModelEntity(
             mesh: .generateBox(size: [len, t, t]),
             materials: [SimpleMaterial(color: .red, isMetallic: false)]
@@ -277,7 +240,6 @@ enum EntityFactory {
         xAxis.position = [len/2, 0, 0]
         root.addChild(xAxis)
 
-        // X軸の矢印（正の方向）
         let xArrow = ModelEntity(
             mesh: .generateCone(height: arrowHeight, radius: arrowRadius),
             materials: [SimpleMaterial(color: .red, isMetallic: false)]
@@ -286,7 +248,6 @@ enum EntityFactory {
         xArrow.orientation = simd_quatf(angle: .pi/2, axis: [0, 0, 1])
         root.addChild(xArrow)
 
-        // === Y axis (Green) ===
         let yAxis = ModelEntity(
             mesh: .generateBox(size: [t, len, t]),
             materials: [SimpleMaterial(color: .green, isMetallic: false)]
@@ -294,7 +255,6 @@ enum EntityFactory {
         yAxis.position = [0, len/2, 0]
         root.addChild(yAxis)
 
-        // Y軸の矢印（正の方向）
         let yArrow = ModelEntity(
             mesh: .generateCone(height: arrowHeight, radius: arrowRadius),
             materials: [SimpleMaterial(color: .green, isMetallic: false)]
@@ -302,7 +262,6 @@ enum EntityFactory {
         yArrow.position = [0, len + arrowHeight/2, 0]
         root.addChild(yArrow)
 
-        // === Z axis (Blue) ===
         let zAxis = ModelEntity(
             mesh: .generateBox(size: [t, t, len]),
             materials: [SimpleMaterial(color: .blue, isMetallic: false)]
@@ -310,7 +269,6 @@ enum EntityFactory {
         zAxis.position = [0, 0, len/2]
         root.addChild(zAxis)
 
-        // Z軸の矢印（正の方向）
         let zArrow = ModelEntity(
             mesh: .generateCone(height: arrowHeight, radius: arrowRadius),
             materials: [SimpleMaterial(color: .blue, isMetallic: false)]
@@ -322,25 +280,18 @@ enum EntityFactory {
         return root
     }
 
-    // ===============================================================
-    // MARK: - Vector Arrow
-    // ===============================================================
     static func makeArrow() -> ModelEntity {
         let root = ModelEntity()
         let tipRadius: Float = 0.025
 
-        // 円柱は球の底面まで伸ばす
         let shaftHeight: Float = 1.0 - tipRadius * 2
 
-        // Shaft（球の底面まで）
         let shaft = ModelEntity(
             mesh: .generateCylinder(height: shaftHeight, radius: 0.015),
             materials: [SimpleMaterial(color: .systemPink, isMetallic: false)]
         )
         shaft.position = [0, shaftHeight / 2, 0]
 
-        // 先端に小さな球を追加（方向を示すため）
-        // 球の上端が正確にベクトルの長さ1.0になるように配置
         let tip = ModelEntity(
             mesh: .generateSphere(radius: tipRadius),
             materials: [SimpleMaterial(color: .systemPink, isMetallic: false)]
