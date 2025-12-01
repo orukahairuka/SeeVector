@@ -141,8 +141,8 @@ class SceneRenderer {
         let dir = simd_normalize(vector)
 
         arrow.orientation = simd_quatf(from: [0, 1, 0], to: dir)
-        // y 方向のみスケール - shaft の下端（tail）が原点に固定される
-        arrow.scale = [1, length, 1]
+        // 均等スケール - tip が球形を保ち、shaft の下端（tail）が原点に固定される
+        arrow.scale = SIMD3<Float>(length, length, length)
 
         // ========== デバッグ情報の収集 ==========
         // shaft と tip を名前で検索
@@ -152,9 +152,6 @@ class SceneRenderer {
             return
         }
 
-        // tip を球形に保つため、逆スケールを適用
-        tip.scale = SIMD3<Float>(1, 1/length, 1)
-        print("🔴 Tip local scale: \(tip.scale)")
         print("🔴 Arrow scale: \(arrow.scale)")
 
         // Arrow (root) の情報
