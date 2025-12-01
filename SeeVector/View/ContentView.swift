@@ -119,8 +119,8 @@ struct Vector3DView: UIViewRepresentable {
         context.coordinator.renderer = renderer
 
         // ジェスチャーをアタッチ
-        let gestureHandler = GestureHandler()
-        renderer.attachGestures(using: gestureHandler)
+        let gestureRouter = GestureRouter()
+        renderer.attachGestures(using: gestureRouter)
 
         return view
     }
